@@ -1,3 +1,6 @@
+// Scale the displayed volume down to balance background music with narration.
+const musicVolumeScale=0.25;
+
 export function createMusicPlayer({createAudio=()=>new Audio(),createAudioContext=()=>{
   const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
   return Context?new Context():null;
@@ -5,7 +8,7 @@ export function createMusicPlayer({createAudio=()=>new Audio(),createAudioContex
   const audio=createAudio();
   audio.loop=true;
   audio.preload='none';
-  audio.volume=0.2;
+  audio.volume=0.2*musicVolumeScale;
   let track=null,playing=false,request=0,volume=0.2,context=null,gain=null,source=null;
   const snapshot=()=>({track,playing,volume});
   const notify=()=>onChange(snapshot());
@@ -20,7 +23,7 @@ export function createMusicPlayer({createAudio=()=>new Audio(),createAudioContex
         context=context||createAudioContext();
         if(context) {
           gain=context.createGain();
-          gain.gain.value=volume;
+          gain.gain.value=volume*musicVolumeScale;
           gain.connect(context.destination);
           source=context.createMediaElementSource(audio);
           source.connect(gain);
@@ -54,8 +57,8 @@ export function createMusicPlayer({createAudio=()=>new Audio(),createAudioContex
     const next=Number(value);
     if(!Number.isFinite(next))return;
     volume=Math.min(1,Math.max(0,next));
-    if(gain)gain.gain.value=volume;
-    else audio.volume=volume;
+    if(gain)gain.gain.value=volume*musicVolumeScale;
+    else audio.volume=volume*musicVolumeScale;
     audio.muted=volume===0;
     notify();
   }
